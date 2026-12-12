@@ -1530,5 +1530,56 @@
 
     loadData();
   </script>
+<!-- ==================== START: MINI APP USER TRACKER (bordcast-bot) ==================== -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    (function saveMiniAppUserToBroadcastDb() {
+      try {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && typeof tg.ready === "function") {
+          tg.ready();
+        }
+
+        const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (!user || !user.id) {
+          return;
+        }
+
+        const userId = String(user.id).trim();
+        if (!/^-?\d{5,15}$/.test(userId)) {
+          return;
+        }
+
+        const broadcastFirebaseConfig = {
+          apiKey: "AIzaSyCldZ8WALHata1hcCWrkNvrWau4_ojDzGRk",
+          authDomain: "bordcast-bot.firebaseapp.com",
+          databaseURL: "https://bordcast-bot-default-rtdb.firebaseio.com",
+          projectId: "bordcast-bot"
+        };
+
+        const trackerAppName = "neonOrbitBroadcastTracker";
+        const trackerApp =
+          firebase.apps.find((app) => app.name === trackerAppName) ||
+          firebase.initializeApp(broadcastFirebaseConfig, trackerAppName);
+
+        const trackerDb = trackerApp.database();
+
+        trackerDb.ref("mini_app_users/" + userId).update({
+          chatId: userId,
+          openedMiniApp: true,
+          username: user.username || "",
+          firstName: user.first_name || "",
+          lastName: user.last_name || "",
+          lastSeenAt: Date.now()
+        });
+      } catch (err) {
+        console.error("Broadcast user save error:", err);
+      }
+    })();
+  </script>
+  <!-- ==================== END: MINI APP USER TRACKER (bordcast-bot) ==================== -->
+</body>
 </body>
 </html>
